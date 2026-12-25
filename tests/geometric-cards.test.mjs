@@ -7,6 +7,8 @@ const html=readFileSync(new URL("../public/editor-cards-css/index.html",import.m
 const script=html.match(/<script>([\s\S]+)<\/script>/)[1];
 new vm.Script(script);
 const context=vm.createContext({});
+const vendor=html.match(/<script data-vendor="polygon-clipping@[^"]+">([\s\S]+?)<\/script>/)[1];
+vm.runInContext(vendor,context);
 vm.runInContext(script.slice(0,script.indexOf("const mobileDock="))+script.slice(script.indexOf("function vertexLimit"),script.indexOf("const stage=$('stage'),canvas="))+script.slice(script.indexOf("function compactContour("),script.indexOf("function refreshExport()")), context);
 function run(source){return vm.runInContext(source,context);}
 
@@ -144,4 +146,57 @@ test("adjacent and opposite edges fit mixed nested cuts on narrow and rescaled c
   return 'ok';
  })()`);
  assert.equal(result,'ok');
+});
+
+test("a silhouette follows the icon through the border, then becomes an internal hole",()=>{
+ const out=run(`(()=>{
+   const card=cardAt(20,20),m=iconAt('circle',120,0);
+   const includes=(cut,p)=>cut.rings.reduce((insideIt,r)=>insideIt!==inside(p,r),false);
+   const edge=dynamicCut(card,[card,m]);
+   m.y=70;
+   const hole=dynamicCut(card,[card,m]);
+   m.x=500;
+   const clear=dynamicCut(card,[card,m]);
+   return [edge.active,edge.rings.length,includes(edge,point(133,10)),includes(edge,point(100,2)),
+       hole.active,hole.rings.length,includes(hole,point(133,83)),includes(hole,point(104,55)),
+       clear.active,clear.rings.length,includes(clear,point(133,10))];
+ })()`);
+ assert.deepEqual(Array.from(out),[true,1,false,true,true,2,false,true,false,1,true]);
+});
+
+test("an opted-in card uses its edited contour, including a corner cut, and cannot cut itself",()=>{
+ const result=run(`(()=>{
+   const c=cardAt(0,0), mold=cardAt(70,60);mold.w=100;mold.h=80;
+   mold.corners.tl={...corner(),rx:30,ry:30,shape:'notch'};
+   const clear=dynamicCut(c,[c,mold]);mold.cut=true;
+   const cut=dynamicCut(c,[c,mold]);
+   const includes=(p)=>cut.rings.reduce((a,r)=>a!==inside(p,r),false);
+   return [clear.active,cut.active,includes(point(75,65)),includes(point(120,105)),dynamicCut(mold,[c,mold]).active];
+ })()`);
+ assert.deepEqual(Array.from(result),[false,true,true,false,false]);
+});
+
+test("moving multiple cutters composes one CSS variable with subpaths, even in selected-only export",()=>{
+ const out=run(`(()=>{
+   const c=cardAt(0,0), a=iconAt('diamond',60,60), b=iconAt('circle',92,62);
+   const scene=[c,a,b];
+   const all=exportCSS(scene,'clip','percent'), one=exportCSS([c],'native','px',scene);
+   b.x=400;a.x=410;
+   return [all,one,exportCSS([c],'clip','px',scene)];
+ })()`);
+ assert.match(out[0],/--goduix-contorno: shape\(evenodd from .*move to/);
+ assert.match(out[0],/clip-path: var\(--goduix-contorno\)/);
+ assert.match(out[0],/\.geometric-card-3/);
+ assert.match(out[1],/border-shape: var\(--goduix-contorno\) border-box/);
+ assert.doesNotMatch(out[1],/\.geometric-card-2/);
+ assert.doesNotMatch(out[2],/--goduix-contorno/);
+});
+
+test("a full cover emits an empty visual rather than restoring the card",()=>{
+ const out=run(`(()=>{
+   const c=cardAt(20,20), m=cardAt(0,0);m.cut=true;m.w=500;m.h=500;
+   return [dynamicCut(c,[c,m]).rings.length,exportCSS([c],'clip','percent',[c,m])];
+ })()`);
+ assert.equal(out[0],0);
+ assert.match(out[1],/--goduix-contorno: polygon\(0 0, 0 0, 0 0\)/);
 });

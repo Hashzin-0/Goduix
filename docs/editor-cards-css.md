@@ -10,3 +10,12 @@ Abra **Editor de cards** na barra do Goduix. Também é possível abrir `public/
 - O SVG e a erosão SDF continuam no canvas; não são serializados no CSS. Bordas com dash/gap customizado, gradiente de traço e contorno interno complexo ficam aproximadas na exportação compacta. Em Clip-path, recortar uma área não cria uma borda na linha do corte. Nenhum modo exporta SVG, pseudo-elementos de desenho ou listas de segmentos de traços. Ambos permitem exportar o card ativo ou a cena inteira.
 
 Verificação automatizada: `node --test tests/geometric-cards.test.mjs`. A navegação integrada é verificada pelo build normal do Goduix.
+
+## Ícones e recortes dinâmicos
+- Escolha uma silhueta e clique em **+ Ícone**. O ícone vem com **Usar como molde de recorte** marcado; dá para mudar tamanho, posição, forma e cor no inspetor.
+- Para usar outro card, selecione esse card e marque **Usar como molde de recorte**. O molde usa os cantos, saliências e entalhes que já tiver. Ele mantém sua própria forma e recorta apenas cards que não estão no modo molde, sem dependências circulares.
+- Ao arrastar pela borda, o recorte acompanha o contorno; quando o molde entra por inteiro, abre um recorte interno. Ao afastá-lo, o card recupera a forma original. Vários moldes podem recortar o mesmo card. Os entalhes manuais permanecem como parte da geometria de base.
+- No editor, `--goduix-contorno` é atualizado a cada movimento. No CSS exportado, essa variável guarda o contorno **da posição atual** e aceita um novo `shape(...)` se outro código precisar atualizá-la. CSS puro não lê e subtrai automaticamente o desenho arbitrário de um elemento vizinho; essa parte usa JavaScript, sem servidor, dentro do editor.
+- Os recortes com vazados usam `shape(evenodd ...)`. Escolha o modo Clip-path se o navegador não aceitar `border-shape`; ambos exigem suporte a `shape()` para compor múltiplos subcontornos. Ícones sozinhos usam `polygon()`. O editor em si continua renderizando o contorno em SVG.
+
+O HTML inclui a distribuição UMD de [polygon-clipping 0.15.7](https://github.com/mfogel/polygon-clipping/tree/v0.15.7), com atribuições no código, para funcionar offline e como arquivo único. Não há solicitação a uma CDN em tempo de uso.
