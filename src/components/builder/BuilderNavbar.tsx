@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Monitor, Tablet, Smartphone, Undo2, Redo2, Download, Eye, Wand2,
+  Monitor, Tablet, Smartphone, Undo2, Redo2, Download, Eye, Wand2, Shapes,
 } from 'lucide-react';
 import { useBuilderStore } from '../../store/useBuilderStore';
 import { THEMES } from '../../data/themes';
@@ -55,6 +55,17 @@ export const BuilderNavbar: React.FC<BuilderNavbarProps> = ({ onOpenExportModal 
       </nav>
 
       <div className="flex items-center gap-1.5 shrink-0">
+        <a
+          href={`${import.meta.env.BASE_URL}editor-cards-css/`}
+          target="_blank"
+          rel="noopener"
+          aria-label="Abrir editor geométrico de cards"
+          title="Editor de cards"
+          className="flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-zinc-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          <Shapes className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden xl:inline">Editor de cards</span>
+        </a>
         <div className="hidden md:flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/10">
           {([
             ['desktop', Monitor, 'Desktop'],
