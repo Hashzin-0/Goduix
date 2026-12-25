@@ -8,38 +8,44 @@
 :root{color-scheme:dark;--ink:#edf4f6;--muted:#a5b4c1;--base:#10141b;--panel:#161d27;--line:#344252;--accent:#74e8d7;font:14px system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);min-width:0}
 button,input,select,textarea{font:inherit;color:inherit}button,input:not([type=range]):not([type=checkbox]),select,textarea{background:#131a24;border:1px solid var(--line);border-radius:6px;padding:.5em .65em;min-width:0}button{cursor:pointer;min-height:36px}button:disabled{opacity:.45;cursor:default}button:not(:disabled):hover{border-color:var(--accent)}button[aria-pressed=true],button.primary{background:var(--accent);color:#0c2726;border-color:var(--accent)}:focus-visible{outline:2px solid #91f5e6;outline-offset:2px}button.danger{color:#ffadb1}input[type=range]{width:100%;min-width:0;accent-color:var(--accent)}input[type=color]{width:100%;height:36px}label{display:grid;gap:5px;min-width:0}a{color:var(--accent)}p{margin:.5em 0}
-.shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,365px);grid-template-rows:auto minmax(0,1fr);height:100dvh}
-header{grid-column:1/-1;padding:14px clamp(10px,2vw,24px);border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.shell{height:100dvh;min-width:0;position:relative;isolation:isolate;overflow:hidden;--toolbar-height:80px;--dock-edge:clamp(8px,1.4vw,18px)}
+.toolbar{position:absolute;z-index:5;top:max(var(--dock-edge),env(safe-area-inset-top));left:max(var(--dock-edge),env(safe-area-inset-left));max-width:calc(100% - 2 * var(--dock-edge));width:max-content;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#161d27f2;box-shadow:0 8px 30px #0006;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+
 h1{font-size:clamp(1.25rem,2vw,1.7rem);margin:0}header p{font:600 .72rem ui-monospace,monospace;letter-spacing:.12em;color:var(--accent);margin:0 0 3px}.actions,.tabs,.two,.export-menu{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.actions label{display:flex;gap:4px;color:var(--muted)}
-.workspace{min-height:0;display:flex;flex-direction:column;min-width:0;overflow:hidden}.canvas{min-height:0;flex:1;overflow:auto;background-image:radial-gradient(#425367 1px,transparent 1px);background-size:20px 20px;overscroll-behavior:contain;}
-.stage{width:1500px;height:1050px;position:relative}
-.hint{color:var(--muted);padding:7px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:.78rem}
+.workspace{position:absolute;z-index:0;inset:0;min-width:0;overflow:hidden}.canvas{position:absolute;inset:0;overflow:auto;background-image:radial-gradient(#425367 1px,transparent 1px);background-size:20px 20px;overscroll-behavior:contain;}
+.stage{width:1500px;height:1050px;min-width:100%;min-height:100%;position:relative}
+.hint{position:absolute;z-index:1;bottom:max(var(--dock-edge),env(safe-area-inset-bottom));left:var(--dock-edge);color:var(--muted);padding:7px 10px;background:#161d27e8;border:1px solid var(--line);border-radius:7px;font-size:.78rem;max-width:min(440px,calc(100% - 2 * var(--dock-edge)));pointer-events:none}
 .node{position:absolute;pointer-events:none;cursor:grab;touch-action:none;isolation:isolate}.node.selected:after{content:"";position:absolute;inset:-4px;border:1px dashed #72e8d6;pointer-events:none}.node:active{cursor:grabbing}.node .art{display:block;width:100%;height:100%;pointer-events:none}.node .art .face{pointer-events:fill}.node button{pointer-events:auto}.node .copy{position:absolute;inset:0;padding:13px;display:grid;align-content:center;pointer-events:none;overflow:hidden;overflow-wrap:anywhere}.copy strong{font-size:1.05rem}.copy small,.copy p{margin:0}
 .vertex{position:absolute;z-index:3;transform:translate(-50%,-50%);min-width:26px;min-height:26px;padding:0!important;border-radius:50%!important;background:#17333d!important;color:#c7fff7;line-height:1;font-size:.68rem;touch-action:none}.vertex[aria-pressed=true]{background:#74e8d7!important;color:#0e2726}.vertex.nv{border-color:#f6bf76;color:#ffe0b7}.guide{position:absolute;background:#f3a5bd;pointer-events:none;z-index:999999}
-aside{overflow:auto;min-height:0;border-left:1px solid var(--line);padding:13px;background:var(--panel)}fieldset{margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0;display:grid;gap:8px}legend{font-weight:700;padding:0 5px}fieldset details,fieldset .group{padding:7px;background:#111923;border-radius:6px}.group{display:grid;gap:6px}.number-pair{display:grid;grid-template-columns:minmax(0,1fr) 77px;gap:7px;align-items:center}.two>*{flex:1}.minor,.muted{font-size:.78rem;color:var(--muted)}.tabs button{flex:1;font-size:.83rem}
+.inspector{position:absolute;z-index:4;top:calc(max(var(--dock-edge),env(safe-area-inset-top)) + var(--toolbar-height) + 10px);right:max(var(--dock-edge),env(safe-area-inset-right));width:min(340px,calc(100% - 2 * var(--dock-edge)));max-height:calc(100% - max(var(--dock-edge),env(safe-area-inset-top)) - var(--toolbar-height) - 10px - var(--dock-edge));overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:11px;padding:12px;background:#161d27f5;box-shadow:0 8px 30px #0006}.inspector[hidden]{display:none}fieldset{margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0;display:grid;gap:8px}legend{font-weight:700;padding:0 5px}fieldset details,fieldset .group{padding:7px;background:#111923;border-radius:6px}.group{display:grid;gap:6px}.number-pair{display:grid;grid-template-columns:minmax(0,1fr) 77px;gap:7px;align-items:center}.two>*{flex:1}.minor,.muted{font-size:.78rem;color:var(--muted)}.tabs button{flex:1;font-size:.83rem}
 dialog{width:min(780px,94vw);max-height:90dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:16px}dialog::backdrop{background:#080d12bf}dialog textarea{width:100%;height:min(52dvh,430px);margin-top:9px;font:12px ui-monospace,monospace;resize:vertical}
-@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(240px,47dvh) auto;height:auto;min-height:100dvh}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}header{gap:9px}header button{min-height:42px}.vertex{min-width:32px;min-height:32px}}
+@media(max-width:760px){
+ .toolbar{gap:5px 9px;padding:8px}.toolbar h1{font-size:.96rem}.toolbar p{display:none}.toolbar button{min-height:38px;padding:.4em .5em}.toolbar .actions{gap:4px 6px}.toolbar .actions label{font-size:.8rem}
+ .inspector{top:auto;bottom:max(var(--dock-edge),env(safe-area-inset-bottom));max-height:min(56dvh,calc(100% - var(--toolbar-height) - 3 * var(--dock-edge)))}
+ .vertex{min-width:32px;min-height:32px}
+}
+
 </style>
 </head>
 <body>
 <div class="shell">
-<header>
+<header id="toolbar" class="toolbar">
 <div><p>GODUIX / FERRAMENTAS</p><h1>Editor Geométrico de Cards CSS</h1></div>
 <div class="actions">
 <button class="primary" id="add">+ Novo card</button><button id="dup">Duplicar</button><button id="del" class="danger">Excluir</button>
-<label><input type="checkbox" id="snap" checked> Snap magnético</label><button id="export">Exportar CSS</button>
+<label><input type="checkbox" id="snap" checked> Snap magnético</label><button id="inspector-toggle" type="button" aria-controls="inspector" aria-expanded="false">Inspetor</button><button id="export">Exportar CSS</button>
 </div>
 </header>
 <main class="workspace" aria-label="Área de desenho">
 <div class="canvas" id="canvas" tabindex="0" aria-label="Canvas de cards"><div class="stage" id="stage"></div></div>
 <div class="hint" id="hint" role="status">Arraste para mover. Selecione um vértice para editar. Setas movem o card selecionado.</div>
 </main>
-<aside id="inspector" aria-label="Inspetor de geometria"></aside>
+<aside id="inspector" class="inspector" aria-label="Inspetor de geometria" hidden></aside>
 </div>
 <dialog id="dialog" aria-labelledby="export-title">
 <h2 id="export-title">Exportar cena</h2>
-<div class="export-menu"><label>Escopo<select id="scope"><option value="all">Todos os cards</option><option value="one">Card selecionado</option></select></label>
-<label>Formato<select id="format"><option value="native">CSS nativo</option><option value="clip">Clip-path</option></select></label>
+<div class="export-menu"><label>Escopo<select id="scope" aria-label="Escopo"><option value="all">Todos os cards</option><option value="one">Card selecionado</option></select></label>
+<label>Formato<select id="format" aria-label="Formato"><option value="native">CSS nativo</option><option value="clip">Clip-path</option></select></label>
 <button id="copy">Copiar</button><button id="download">Baixar</button><button id="close">Fechar</button></div>
 <textarea id="code" aria-label="Código exportado" readonly spellcheck="false"></textarea><p class="minor" id="export-state" role="status"></p>
 </dialog>
@@ -78,6 +84,21 @@ function cardAt(x,y){
 const cards=[cardAt(42,48)];
 let selected=cards[0].id, activeCorner=0, activeEdge=0, activeNotch=0, activeVertex=-1;
 const current=()=>cards.find(c=>c.id===selected);
+const mobileDock=matchMedia('(max-width: 760px)');
+function showInspector(show){
+ const toggle=$('inspector-toggle');
+ if(!show&&$('inspector').contains(document.activeElement))toggle.focus({preventScroll:true});
+ $('inspector').hidden=!show;
+ toggle.setAttribute('aria-expanded',String(show));
+}
+showInspector(!mobileDock.matches);
+$('inspector-toggle').onclick=()=>showInspector($('inspector').hidden);
+mobileDock.addEventListener('change',()=>showInspector(!mobileDock.matches));
+new ResizeObserver(()=>{
+ const bar=$('toolbar');
+ bar.parentElement.style.setProperty('--toolbar-height',bar.offsetHeight+'px');
+}).observe($('toolbar'));
+
 function stylize(prev,p,next,cfg) {
   if (!cfg || cfg.style==='square'||cfg.size<=0) return [p];
   const a=dist(prev,p), b=dist(next,p);
@@ -253,11 +274,11 @@ function render(){
     Object.assign(el.querySelector('.copy').style,{color:c.text,textAlign:c.align,clipPath:polygonCss(info.g.polygon)});
     if(c.id===selected){
       info.g.origins.forEach((p,i)=>el.append(vertexButton(p,{short:keys[i].toUpperCase(),full:'Canto '+keys[i].toUpperCase()+' · '+cornerLabels[i]},()=>{
-        activeCorner=i;activeVertex=-1;render();inspect('cant');
+        activeCorner=i;activeVertex=-1;showInspector(true);render();inspect('cant');
       },activeCorner===i&&activeVertex===-1)));
       info.g.handles.filter(n=>n.edge===activeEdge&&n.index===activeNotch).forEach(({edge,index,raw})=>raw.forEach((p,k)=>{
         el.append(vertexButton(p,{short:'V'+(k+1),full:vertexLabels[k]+' do entalhe'},()=>{
-          activeEdge=edge;activeNotch=index;activeVertex=k;render();inspect('vert-'+k);
+          activeEdge=edge;activeNotch=index;activeVertex=k;showInspector(true);render();inspect('vert-'+k);
         },activeVertex===k,true));
       }));
     }
@@ -431,7 +452,7 @@ canvas.addEventListener('keydown',e=>{
   render();inspect();if(node)stage.querySelector('[data-id="'+c.id+'"]').focus({preventScroll:true});
 });
 const add=()=>{
-  const c=cardAt(clamp(canvas.scrollLeft+36+((serial%7)*19),0,1200),clamp(canvas.scrollTop+38+((serial%7)*19),0,1000));
+  const c=cardAt(clamp(canvas.scrollLeft+36+((serial%7)*19),0,1200),clamp(canvas.scrollTop+$("toolbar").getBoundingClientRect().bottom+18+((serial%7)*19),0,1000));
   cards.push(c);selectCard(c.id);render();inspect();
 };
 $('add').onclick=add;
@@ -441,84 +462,76 @@ $('dup').onclick=()=>{
   cards.push(v);selectCard(v.id);render();inspect();
 };
 $('del').onclick=()=>{const i=cards.findIndex(c=>c.id===selected);if(i<0)return;artCache.delete(selected);cards.splice(i,1);selectCard(null);render();inspect();};
-const shapeCSS=p=>'shape('+p.map((v,i)=>(i?'line to ':'from ')+px(v.x)+' '+px(v.y)).join(', ')+', close)';
-const cssPath=d=>'path("'+d+'")';
-function strokeMask(loops,width,pattern){
-  const d=[];const r=width*.5;
-  const patch=(a,b)=>{
-    const len=dist(a,b);if(len<.001)return;
-    const n=point(-(b.y-a.y)/len,(b.x-a.x)/len);
-    d.push(svgPath([shifted(a,n,-r),shifted(b,n,-r),shifted(b,n,r),shifted(a,n,r)]));
-  };
-  const addJoin=p=>d.push(svgPath(Array.from({length:10},(_,i)=>point(p.x+r*Math.cos(i/10*Math.PI*2),p.y+r*Math.sin(i/10*Math.PI*2)))));
-  for(const poly of loops){
-    if(poly.length<3)continue;
-    let phase=0;
-    for(let i=0;i<poly.length;i++){
-      const a=poly[i],b=poly[(i+1)%poly.length],len=dist(a,b);
-      if(len<.001)continue;
-      if(!pattern){patch(a,b);addJoin(a);continue;}
-      const [dash,gap]=pattern,period=dash+gap;
-      let traveled=0;
-      while(traveled<len-.0001){
-        const mark=phase<dash, left=(mark?dash:period)-phase, take=Math.min(left,len-traveled);
-        if(mark)patch(lerp(a,b,traveled/len),lerp(a,b,(traveled+take)/len));
-        traveled+=take;
-        phase+=take;
-        if(phase>period-.00001)phase=0;
-        else if(Math.abs(phase-dash)<.00001)phase=dash;
-      }
-      if(phase>0&&phase<dash)addJoin(b);
-    }
+// Keep one contour only. Remove intermediate curve samples within 0.35px,
+// without removing a real corner or replacing a closed loop with a line.
+function compactContour(points,tolerance=.35){
+ const contour=dist(points[0],points.at(-1))<.003?points.slice(0,-1):points;
+ if(contour.length<=4)return contour;
+ let opposite=1;
+ for(let i=2;i<contour.length;i++)if(dist(contour[0],contour[i])>dist(contour[0],contour[opposite]))opposite=i;
+ function simplify(sequence){
+  if(sequence.length<3)return sequence;
+  let index=-1,max=tolerance**2;
+  for(let j=1;j<sequence.length-1;j++){
+   const deviation=distanceSquared(sequence[j],sequence[0],sequence.at(-1));
+   if(deviation>max){max=deviation;index=j;}
   }
-  return d.length?cssPath(d.join('')):'polygon(0 0,0 0,0 0)';
+  return index<0?[sequence[0],sequence.at(-1)]:[...simplify(sequence.slice(0,index+1)).slice(0,-1),...simplify(sequence.slice(index))];
+ }
+ const out=[...simplify(contour.slice(0,opposite+1)).slice(0,-1),...simplify([...contour.slice(opposite),contour[0]]).slice(0,-1)];
+ return out.length>=3?out:contour;
 }
+const shapeCSS=p=>'shape('+p.map((v,i)=>(i?'line to ':'from ')+px(v.x)+' '+px(v.y)).join(', ')+', close)';
+const edgeDash=mode=>mode==='dashed'||mode==='double-dashed';
 function exportCSS(scene,mode){
-  const markup=scene.map((_,i)=>'  <article class="geometric-card geometric-card-'+(i+1)+'"><div class="gc-mask" aria-hidden="true"><i></i><b></b><em></em></div><div class="gc-content">Conteúdo</div></article>').join('\n');
-  let css=`/* Estrutura HTML para usar com este CSS:
-<div class="geometric-scene">
-${markup}
-</div>
-*/
-.geometric-scene { position: relative; isolation: isolate; width: ${px(Math.max(320,...scene.map(c=>c.x+c.w+20)))}; min-height: ${px(Math.max(240,...scene.map(c=>c.y+c.h+20)))}; }
-.geometric-card { position:absolute; box-sizing:border-box; isolation:isolate; }
-.geometric-card .gc-mask, .geometric-card .gc-mask > *, .geometric-card .gc-content { position:absolute; inset:0; box-sizing:border-box; }
-.geometric-card .gc-mask { pointer-events:none; }
-.geometric-card .gc-mask i { display:block; }
-.geometric-card .gc-mask b { display:block; }
-.geometric-card .gc-mask em { display:block; }
-.geometric-card .gc-content { padding:13px; display:grid; align-content:center; overflow:hidden; overflow-wrap:anywhere; }
-`;
-  scene.forEach((c,i)=>{
-    const sel='.geometric-card-'+(i+1),{g,inner}=art(c),cont=polygonCss(g.polygon);
-    const radius=g.r.map(r=>px(r[0])).join(' ')+' / '+g.r.map(r=>px(r[1])).join(' ');
-    const tokens=keys.map(k=>c.corners[k].shape==='superellipse'?`superellipse(${f(c.corners[k].power)})`:c.corners[k].shape).join(' ');
-    const custom=g.handles.length>0||keys.some(k=>c.corners[k].shape==='notch'&&c.corners[k].vertices.some(v=>v.style!=='square'));
-    const simpleRect=!custom&&g.r.every(r=>r[0]===0&&r[1]===0);
-    const plainOuter=mode==='native'&&simpleRect&&c.outer.type==='solid'&&(c.mode==='solid'||isDouble(c)&&c.mode!=='double-dashed');
-    const plainInner=mode==='native'&&simpleRect&&c.mode==='double'&&c.inner.type==='solid'&&inner.length;
-    css+=`\n${sel} { left:${px(c.x)}; top:${px(c.y)}; width:${px(c.w)}; height:${px(c.h)}; z-index:${Math.round(c.z??c.id)}; color:${c.text}; text-align:${c.align}; filter:${drop(c.shadow)}; }\n`;
-    css+=`${sel} .gc-mask { background:${svgCssGradient(c.fill)}; clip-path:${cont};${mode==='native'?` border-radius:${radius}; corner-shape:${tokens};`:''} }\n`;
-    if(mode==='native'&&custom)css+=`@supports (border-shape: shape(from 0px 0px, line to 10px 0px, line to 0px 10px, close)) { ${sel} .gc-mask { border-shape:${shapeCSS(g.polygon)}; } }\n`;
-    if(mode==='native'&&!custom)css+=`@supports (corner-shape: bevel) { ${sel} .gc-mask { clip-path:none; overflow:hidden; } }\n`;
-    css+=`${sel} .gc-content { clip-path:${cont}; }\n`;
-    if(plainOuter)css+=`${sel} .gc-mask i { border:${px(c.outer.width)} solid ${c.outer.a}; }\n`;
-    else if(c.mode!=='none')css+=`${sel} .gc-mask i { background:${svgCssGradient(c.outer)}; clip-path:${strokeMask([g.polygon],c.outer.width*2,c.mode==='dashed'||c.mode==='double-dashed'?[c.outer.dash,c.outer.space]:null)}; }\n`;
-    if(plainInner)css+=`${sel} .gc-mask b { outline:${px(c.inner.width)} solid ${c.inner.a}; outline-offset:-${px(c.outer.width+c.gap+c.inner.width)}; }\n`;
-    else if(inner.length)css+=`${sel} .gc-mask b { background:${svgCssGradient(c.inner)}; clip-path:${strokeMask(inner,c.inner.width,c.mode==='double'?null:[c.inner.dash,c.inner.space])}; }\n`;
-    if(c.inset.alpha>0){
-      const padding=Math.ceil(Math.max(Math.abs(c.inset.x),Math.abs(c.inset.y))+c.inset.blur*3+4);
-      const box=[point(0,0),point(c.w+padding*2,0),point(c.w+padding*2,c.h+padding*2),point(0,c.h+padding*2)];
-      const hole=g.polygon.map(p=>point(p.x+padding,p.y+padding));
-      css+=`${sel} .gc-mask em { inset:-${px(padding)}; transform:translate(${px(c.inset.x)},${px(c.inset.y)}); filter:blur(${px(c.inset.blur*.5)}); } ${sel} .gc-mask em::before { content:""; position:absolute; inset:0; background:${colorAlpha(c.inset)}; clip-path:path(evenodd, "${svgPath(box)+svgPath(hole)}"); }\n`;
-    }
-  });
-  return css;
+ const rules=scene.map((c,i)=>{
+  const g=geometry(c), native=mode==='native';
+  const custom=g.handles.length>0||keys.some(k=>c.corners[k].shape==='notch'&&c.corners[k].vertices.some(v=>v.style!=='square'));
+  const radius=g.r.map(r=>px(r[0])).join(' ')+' / '+g.r.map(r=>px(r[1])).join(' ');
+  const corners=keys.map(k=>c.corners[k].shape==='superellipse'?`superellipse(${f(c.corners[k].power)})`:c.corners[k].shape).join(' ');
+  const isRect=g.r.every(r=>r[0]===0&&r[1]===0)&&!custom;
+  const insetFits=c.outer.width+c.gap+c.inner.width<Math.min(c.w,c.h)/2;
+  const lines=[`.geometric-card-${i+1} {`,'  position: absolute;','  box-sizing: border-box;',
+   `  left: ${px(c.x)};`,`  top: ${px(c.y)};`,`  width: ${px(c.w)};`,`  height: ${px(c.h)};`,`  z-index: ${Math.round(c.z??c.id)};`,
+   `  background: ${svgCssGradient(c.fill)};`,`  color: ${c.text};`,`  text-align: ${c.align};`];
+  if(native){
+   if(!isRect){lines.push(`  border-radius: ${radius};`,`  corner-shape: ${corners};`);}
+   if(custom)lines.push(`  border-shape: ${shapeCSS(compactContour(g.polygon))};`);
+  }else{
+   lines.push(`  clip-path: ${polygonCss(compactContour(g.polygon))};`);
+  }
+  if(c.mode!=='none'){
+   const canOutline=isDouble(c)&&isRect&&insetFits;
+   const borderStyle=edgeDash(c.mode)?'dashed':isDouble(c)&&!isRect?'double':'solid';
+   // A browser requires roughly three CSS pixels to show a native double border.
+   const width=borderStyle==='double'?Math.max(3,c.outer.width):c.outer.width;
+   lines.push(`  border: ${px(width)} ${borderStyle} ${c.outer.a};`);
+   if(canOutline){
+    lines.push(`  outline: ${px(c.inner.width)} ${c.mode==='double'?'solid':'dashed'} ${c.inner.a};`);
+    lines.push(`  outline-offset: -${px(c.outer.width+c.gap+c.inner.width)};`);
+   }
+  }
+  if(c.shadow.alpha>0)lines.push(`  filter: ${drop(c.shadow)};`);
+  if(c.inset.alpha>0)lines.push(`  box-shadow: inset ${px(c.inset.x)} ${px(c.inset.y)} ${px(c.inset.blur)} ${colorAlpha(c.inset)};`);
+  lines.push('}');
+  return lines.join('\n');
+ });
+ const width=Math.max(320,...scene.map(c=>c.x+c.w+20)),height=Math.max(240,...scene.map(c=>c.y+c.h+20));
+ return [
+   '/* Use .geometric-scene no contêiner e .geometric-card-N em cada card. */',
+   `.geometric-scene { position: relative; isolation: isolate; width: ${px(width)}; min-height: ${px(height)}; }`,
+   ...(mode==='native'?[]:['/* Clip-path recorta o card; o contorno cortado não ganha uma borda extra. */']),
+   ...rules
+ ].join('\n\n')+'\n';
 }
 function refreshExport(){
   const scoped=$('scope').value==='one'&&current()?[current()]:cards;
   $('code').value=exportCSS(scoped,$('format').value);
-  $('export-state').textContent=scoped.length+' card(s) · CSS puro. A estrutura HTML necessária está no comentário inicial.';
+  const format=$('format').value;
+  const complex=scoped.some(c=>c.outer.type==='gradient'||isDouble(c)||edgeDash(c.mode));
+  $('export-state').textContent=scoped.length+' card(s) · '+(format==='native'?'Propriedades CSS nativas.':'Um polígono por card.')+
+    (complex?' A exportação compacta simplifica traços, gradientes de borda e o contorno interno por SDF.':'');
+
 }
 $('scope').onchange=$('format').onchange=refreshExport;
 $('export').onclick=()=>{
@@ -535,6 +548,7 @@ $('download').onclick=()=>{
   const type=$('format').value,url=URL.createObjectURL(new Blob([$('code').value],{type:'text/css'})), a=document.createElement('a');
   a.href=url;a.download='cards-geometricos-'+type+'.css';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
+cards[0].y=quant(Math.max(48,$("toolbar").getBoundingClientRect().bottom+18));
 render();inspect();
 </script>
 </body>
