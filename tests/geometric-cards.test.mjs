@@ -7,7 +7,7 @@ const html=readFileSync(new URL("../public/editor-cards-css/index.html",import.m
 const script=html.match(/<script>([\s\S]+)<\/script>/)[1];
 new vm.Script(script);
 const context=vm.createContext({});
-vm.runInContext(script.slice(0,script.indexOf("const mobileDock="))+script.slice(script.indexOf("function stylize"),script.indexOf("const stage=$('stage'),canvas="))+script.slice(script.indexOf("function compactContour("),script.indexOf("function refreshExport()")), context);
+vm.runInContext(script.slice(0,script.indexOf("const mobileDock="))+script.slice(script.indexOf("function vertexLimit"),script.indexOf("const stage=$('stage'),canvas="))+script.slice(script.indexOf("function compactContour("),script.indexOf("function refreshExport()")), context);
 function run(source){return vm.runInContext(source,context);}
 
 test("CSS-ish corners proceed clockwise and preserve asymmetric radii",()=>{
@@ -60,4 +60,88 @@ test("simple native cards emit direct declarations and no contour payload",()=>{
 test("compact notch retains all elbows in both formats",()=>{
  const result=run(`(()=>{const c=cardAt(0,0);c.notches.top.push({pos:130,width:40,depth:15,vertices:Array.from({length:4},vertex)});return compactContour(geometry(c).polygon);})()`);
  for(const [x,y] of [[110,0],[110,15],[150,15],[150,0]])assert.ok(result.some(p=>p.x===x&&p.y===y));
+});
+
+test("nested cuts support both directions without intersecting the parent mouth",()=>{
+ const result=run(`(()=>{
+  const c=cardAt(0,0);c.w=260;c.h=200;
+  const root=newNotch(50,40),child=newNotch(50,50),inner=newNotch(50,25);
+  root.direction='out';root.depth=20;child.direction='in';child.depth=80;inner.depth=10;inner.direction='out';
+  c.notches.top=[root];root.children.push(child);child.children.push(inner);
+  const g=geometry(c);
+  return [g.handles.length,g.handles[0].raw[1].y,g.handles[1].raw[1].y,
+    g.handles[2].raw[1].y,inside(point(130,-39),g.polygon),inside(point(60,-25),g.polygon)];
+ })()`);
+ assert.deepEqual(Array.from(result).slice(0,2),[3,-40]);
+ assert.ok(result[2]<0&&result[3]<0);
+ assert.equal(result[4],false);
+ assert.equal(result[5],false);
+});
+
+test("50% stays centered after changing card size; child proportions follow the parent",()=>{
+ const actual=run(`(()=>{
+   const c=cardAt(0,0),root=newNotch(50,40),child=newNotch(50,60);
+   root.children=[child];c.notches.bottom=[root];
+   return [260,520].map(w=>{
+     c.w=w;const {handles}=geometry(c);
+     return handles.map(h=>[(h.raw[1].x+h.raw[2].x)/2,h.width]);
+   });
+ })()`);
+ assert.deepEqual(JSON.parse(JSON.stringify(actual)),[[[130,104],[130,62.4]],[[260,208],[260,124.8]]]);
+});
+
+test("protrusions paint inside an enlarged clip box and retain proportional coordinates",()=>{
+ const [native,clip,fixed]=run(`(()=>{
+   const c=cardAt(50,60), n=newNotch(50,35);n.direction='out';n.depth=25;c.notches.left=[n];
+   return [exportCSS([c],'native','percent'),exportCSS([c],'clip','percent'),exportCSS([c],'clip','px')];
+ })()`);
+ assert.match(native,/border-shape: shape\(.*-25\.00%.*\) border-box/);
+ assert.match(native,/left: 50\.00px/);
+ assert.match(clip,/left: -20\.00px/);
+ assert.match(clip,/width: 350\.00px/);
+ assert.match(clip,/clip-path: polygon\(20\.00% /);
+ assert.match(fixed,/clip-path: polygon\(70\.00px /);
+ assert.doesNotMatch(clip,/-\d+\.\d+%/);
+});
+
+test("snap prioritizes valid peer features and falls back to the grid",()=>{
+ const out=run(`(()=>{
+  const peer={x:96,w:60,features:{x:[22]}};
+  return [
+   snapAxis(99,100,[peer],'x','w'),
+   snapAxis(38,30,[],'x','w'),
+   snapAxis(46,30,[],'x','w'),
+   snapAxis(91,10,[peer],'x','w',[26])
+  ];
+ })()`);
+ assert.deepEqual(JSON.parse(JSON.stringify(out)),[{value:96,guide:96},{value:40,guide:40},{value:46,guide:null},{value:91,guide:96}]);
+});
+
+test("adjacent and opposite edges fit mixed nested cuts on narrow and rescaled cards",()=>{
+ const result=run(`(()=>{
+  const intersects=(a,b,c,d)=>{
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    return cross(a,b,c)*cross(a,b,d)<-1e-8&&cross(c,d,a)*cross(c,d,b)<-1e-8;
+  };
+  let seed=791;
+  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const notch=(level=0)=>{
+    const n=newNotch(10+80*rnd(),5+45*rnd());n.depth=50*rnd();n.direction=rnd()<.5?'out':'in';
+    for(const v of n.vertices)if(rnd()<.6){v.style='round';v.unit='percent';v.size=100*rnd();}
+    if(level<2)n.children=Array.from({length:Math.floor(3*rnd())},()=>notch(level+1));
+    return n;
+  };
+  for(let i=0;i<100;i++){
+    const c=cardAt(0,0);c.w=20+510*rnd();c.h=20+350*rnd();
+    for(const k of edges)c.notches[k]=Array.from({length:2},()=>notch());
+    const p=geometry(c).polygon;
+    if(p.some(v=>!Number.isFinite(v.x+v.y)))return 'coordinate '+i;
+    for(let a=0;a<p.length;a++)for(let z=a+2;z<p.length;z++){
+      if(a===0&&z===p.length-1)continue;
+      if(intersects(p[a],p[(a+1)%p.length],p[z],p[(z+1)%p.length]))return 'intersection '+i;
+    }
+  }
+  return 'ok';
+ })()`);
+ assert.equal(result,'ok');
 });
