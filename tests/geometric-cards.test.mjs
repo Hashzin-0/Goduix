@@ -200,3 +200,68 @@ test("a full cover emits an empty visual rather than restoring the card",()=>{
  assert.equal(out[0],0);
  assert.match(out[1],/--goduix-contorno: polygon\(0 0, 0 0, 0 0\)/);
 });
+
+test("eight resize handles preserve the opposite sides and minimum size",()=>{
+ assert.ok(run(`(()=>{
+ const r={x:100,y:90,w:180,h:130};
+ if(new Set(resizeHandles(r).map(h=>h.side)).size!==8)return false;
+ for(const {side} of resizeHandles(r)){
+  const out=resizeBounds(r,side,37,28);
+  if(out.w<20||out.h<20)return false;
+  if(side.includes('w')&&out.x+out.w!==r.x+r.w||side.includes('n')&&out.y+out.h!==r.y+r.h)return false;
+  if(side.includes('e')&&out.x!==r.x||side.includes('s')&&out.y!==r.y)return false;
+ }
+ return resizeBounds(r,'nw',800,800).w===20&&resizeBounds(r,'nw',800,800).h===20;
+ })()`));
+});
+
+test("manual profiles expose independent markers and a true semicircle when room permits",()=>{
+ assert.ok(run(`(()=>{
+ const c=cardAt(0,0);c.w=200;c.h=190;
+ c.corners.tl={...corner(),shape:'notch',rx:20,ry:20};
+ for(const [profile] of notchProfiles){
+  c.notches.top=[{...newNotch(125,70),unit:'px',depth:30,profile}];
+  const g=geometry(c),h=g.handles[0];
+  if(g.cornerHandles[0].length!==3||!h||h.raw.length!==4)return false;
+  if(profile==='semicircle'&&(h.d!==35||inside(point(125,20),g.polygon)||!inside(point(125,38),g.polygon)))return false;
+ }
+ return true;
+ })()`));
+});
+
+test("gap expands a silhouette and elevated items affect only lower peers",()=>{
+ assert.ok(run(`(()=>{
+ const c=cardAt(0,0),icon=iconAt('avatar',80,40);
+ icon.cutGap=0;const clean=dynamicCut(c,[c,icon]);
+ icon.cutGap=14;const roomy=dynamicCut(c,[c,icon]);
+ const mask=(g,p)=>g.rings.reduce((insideAny,r)=>insideAny!==inside(p,r),false);
+ if(!mask(clean,point(113,40))||mask(roomy,point(113,40)))return false;
+ icon.z=0;if(dynamicCut(c,[c,icon]).active)return false;
+ icon.z=9;c.receiveCut=false;
+ return !dynamicCut(c,[c,icon]).active;
+ })()`));
+});
+
+test("automatic raise extends the outline and Gooey bridges only within reach",()=>{
+ assert.ok(run(`(()=>{
+ const c=cardAt(0,0),source=cardAt(260,55);
+ Object.assign(source,{w:60,h:54,cut:true,cutMode:'raise',cutGap:5});
+ const extension=dynamicCut(c,[c,source]);
+ const includes=(result,x,y)=>result.rings.reduce((inResult,r)=>inResult!==inside(point(x,y),r),false);
+ if(!extension.active||!includes(extension,316,80)||includes(extension,316,121))return false;
+ source.cutMode='goo';source.bridgeRange=40;source.x=302;
+ const bridge=dynamicCut(c,[c,source]);
+ if(!bridge.active||!includes(bridge,290,80)||includes(bridge,344,80))return false;
+ if(!exportCSS([c],'clip','percent',[c,source]).includes('--goduix-contorno'))return false;
+ source.x=390;return !dynamicCut(c,[c,source]).active;
+ })()`));
+});
+
+test("icon holes, editable presets and alpha contours remain distinguishable",()=>{
+ assert.ok(run(`(()=>{
+ const c=iconAt('camera',0,0),g=outline(c);
+ const s={...cardAt(0,0),shape:'star'};const outer=outline(s);
+ const grid=new Float32Array([-.5,-.5,-.5,-.5,.5,-.5,-.5,-.5,-.5]);
+ return g.polys[0].length===2&&outer.custom&&outer.polygon.length>=8&&traceGrid(grid,3,3,.5,.5,1).length===1;
+ })()`));
+});
