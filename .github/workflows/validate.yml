@@ -26,3 +26,5 @@ jobs:
         run: npm run build
       - name: Card geometry and CSS export tests
         run: node --test tests/geometric-cards.test.mjs
+      - name: MCP protocol and source import tests
+        run: npm run mcp:check

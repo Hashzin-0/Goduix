@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/mcp.ts": {
+      "includeFiles": "{src/**,THIRD_PARTY_NOTICES.md}"
+    }
+  }
+}
